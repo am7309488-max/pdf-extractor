@@ -7,6 +7,7 @@ import typer
 
 from . import extractor
 from . import images as images_module
+from . import layout as layout_module
 from . import ocr as ocr_module
 
 app = typer.Typer(
@@ -115,6 +116,30 @@ def info(pdf: Path = typer.Argument(..., help="Path to the PDF file.")) -> None:
             "is_encrypted": doc.is_encrypted,
         }
     typer.echo(json.dumps(payload, ensure_ascii=False, indent=2, default=str))
+
+
+@app.command()
+def layout(
+    pdf: Path = typer.Argument(..., help="Path to the PDF file."),
+    output: Path = typer.Option(
+        ..., "--output", "-o", help="Output HTML file."
+    ),
+    pages: str | None = typer.Option(
+        None, "--pages", "-p", help="Comma-separated page numbers, e.g. 1,2 (default: all)."
+    ),
+) -> None:
+    """Recreate pages as HTML with text and images in their original positions."""
+    _check_pdf(pdf)
+    page_list = None
+    if pages:
+        try:
+            page_list = [int(item) for item in pages.split(",")]
+        except ValueError as exc:
+            raise typer.BadParameter(
+                f"Invalid --pages value: {pages} (expected e.g. 1,2)"
+            ) from exc
+    result = layout_module.extract_layout_html(pdf, output, pages=page_list)
+    typer.echo(f"Saved layout HTML to {result}")
 
 
 if __name__ == "__main__":

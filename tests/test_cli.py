@@ -41,3 +41,11 @@ def test_cli_info(text_pdf):
 def test_cli_missing_file(tmp_path):
     result = runner.invoke(app, ["text", str(tmp_path / "nope.pdf")])
     assert result.exit_code != 0
+
+
+def test_cli_layout(image_pdf, tmp_path):
+    out = tmp_path / "layout.html"
+    result = runner.invoke(app, ["layout", str(image_pdf), "-o", str(out)])
+    assert result.exit_code == 0
+    assert out.is_file()
+    assert "data:image" in out.read_text(encoding="utf-8")

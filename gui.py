@@ -11,6 +11,7 @@ import pymupdf
 
 from pdf_extractor import extract_images, extract_text
 from pdf_extractor.extractor import pages_to_text
+from pdf_extractor.layout import extract_layout_html
 
 BG = "#f3f4f6"
 CARD = "#ffffff"
@@ -77,6 +78,12 @@ class PDFExtractorApp(tk.Tk):
             text="Extract Images",
             style="Accent.TButton",
             command=self.extract_images_action,
+        ).pack(side="left", padx=4)
+        ttk.Button(
+            actions,
+            text="Layout HTML",
+            style="Accent.TButton",
+            command=self.layout_html_action,
         ).pack(side="left", padx=4)
 
         ttk.Label(self, text="Output", style="TLabel").pack(anchor="w", padx=24, pady=(12, 4))
@@ -162,6 +169,23 @@ class PDFExtractorApp(tk.Tk):
             self.status.config(text=f"Extracted {len(results)} image(s) to {folder}")
         except Exception as exc:
             messagebox.showerror("Error", f"Image extraction failed:\n{exc}")
+
+    def layout_html_action(self):
+        if not self._require_pdf():
+            return
+        target = filedialog.asksaveasfilename(
+            defaultextension=".html", filetypes=[("HTML files", "*.html")]
+        )
+        if not target:
+            return
+        try:
+            extract_layout_html(self.pdf_path, target)
+            self.status.config(text=f"Layout saved to {target}")
+            messagebox.showinfo(
+                "Done", f"Layout saved to:\n{target}\nOpen it in any browser."
+            )
+        except Exception as exc:
+            messagebox.showerror("Error", f"Layout extraction failed:\n{exc}")
 
 
 if __name__ == "__main__":
