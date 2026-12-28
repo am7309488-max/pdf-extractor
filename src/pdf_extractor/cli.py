@@ -10,6 +10,7 @@ from . import images as images_module
 from . import layout as layout_module
 from . import mistral_ocr as mistral_module
 from . import ocr as ocr_module
+from . import ocr_layout as ocr_layout_module
 from . import render as render_module
 
 app = typer.Typer(
@@ -174,6 +175,23 @@ def mistral_ocr(
     except RuntimeError as exc:
         raise typer.BadParameter(str(exc)) from exc
     typer.echo(f"Saved {len(pages)} page(s) to {output_dir}")
+
+
+@app.command()
+def ocr_layout(
+    pdf: Path = typer.Argument(..., help="Path to the scanned PDF file."),
+    output: Path = typer.Option(..., "--output", "-o", help="Output HTML file."),
+    dpi: int = typer.Option(200, "--dpi", help="Rendering DPI (default: 200)."),
+    lang: str = typer.Option("ara+eng", "--lang", "-l", help="Tesseract languages."),
+) -> None:
+    """Rebuild scanned pages as HTML using Tesseract OCR positions."""
+    _check_pdf(pdf)
+    try:
+        result = ocr_layout_module.extract_ocr_layout_html(pdf, output, dpi=dpi, lang=lang)
+    except Exception as exc:
+        typer.echo(f"OCR layout failed: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"Saved OCR layout HTML to {result}")
 
 
 if __name__ == "__main__":

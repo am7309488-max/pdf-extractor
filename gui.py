@@ -15,6 +15,7 @@ from pdf_extractor.extractor import pages_to_text
 from pdf_extractor.layout import extract_layout_html
 from pdf_extractor.mistral_ocr import save_mistral_ocr_output
 from pdf_extractor.ocr import ocr_pdf
+from pdf_extractor.ocr_layout import extract_ocr_layout_html
 from pdf_extractor.render import render_page_png
 
 BG = "#f3f4f6"
@@ -109,6 +110,12 @@ class PDFExtractorApp(tk.Tk):
             text="OCR (Tesseract, free)",
             style="Accent.TButton",
             command=self.tesseract_ocr_action,
+        ).pack(side="left", padx=4)
+        ttk.Button(
+            actions2,
+            text="OCR Layout HTML",
+            style="Accent.TButton",
+            command=self.ocr_layout_html_action,
         ).pack(side="left", padx=4)
 
         ttk.Label(self, text="Output", style="TLabel").pack(anchor="w", padx=24, pady=(12, 4))
@@ -275,6 +282,27 @@ class PDFExtractorApp(tk.Tk):
                 "is in its tessdata folder, and that pytesseract is installed "
                 "(pip install pytesseract pillow).",
             )
+
+    def ocr_layout_html_action(self):
+        if not self._require_pdf():
+            return
+        target = filedialog.asksaveasfilename(
+            defaultextension=".html", filetypes=[("HTML files", "*.html")]
+        )
+        if not target:
+            return
+        self.status.config(text="OCR Layout is running, please wait...")
+        self.update_idletasks()
+        try:
+            extract_ocr_layout_html(self.pdf_path, target)
+            self.status.config(text=f"Saved to {target}")
+            messagebox.showinfo(
+                "Done",
+                f"OCR layout saved to:\n{target}\nOpen it in any browser.",
+            )
+        except Exception as exc:
+            self.status.config(text="Ready")
+            messagebox.showerror("OCR Layout Error", str(exc))
 
 
 if __name__ == "__main__":
