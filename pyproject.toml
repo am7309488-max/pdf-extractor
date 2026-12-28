@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pdf-extractor"
-version = "0.5.0"
+version = "0.6.0"
 description = "Professional PDF text and image extraction toolkit (CLI + library) with optional OCR"
 readme = "README.md"
 requires-python = ">=3.10"

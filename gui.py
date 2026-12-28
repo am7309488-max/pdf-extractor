@@ -113,7 +113,7 @@ class PDFExtractorApp(tk.Tk):
         ).pack(side="left", padx=4)
         ttk.Button(
             actions2,
-            text="OCR Layout HTML",
+            text="Text + Image HTML",
             style="Accent.TButton",
             command=self.ocr_layout_html_action,
         ).pack(side="left", padx=4)

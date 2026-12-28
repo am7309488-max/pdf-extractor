@@ -11,7 +11,7 @@ Professional PDF text and image extraction toolkit for Python — as a **library
 - **Layout HTML** — rebuild pages with text and images in their original positions (open in any browser), with automatic Arabic direction fixing
 - **Page PNG** — save any page as a high-quality image, an exact copy of the original
 - **Mistral OCR** — AI-powered extraction with clean Markdown and images (optional, needs a free API key)
-- **OCR Layout HTML** — rebuild scanned pages as HTML with Tesseract-recognized text positioned over the original scan (selectable text, free and offline)
+- **Text + Image HTML** — rebuild scanned pages as HTML with the page image next to the Tesseract-recognized text, so both can be copied (text by selection, image via right-click; free and offline)
 - Type hints, pytest test suite, Ruff linting, Dockerfile and GitHub Actions CI
 
 ## Installation
@@ -65,7 +65,7 @@ You can also open `gui.py` in **IDLE** and press **F5** to run it.
 The GUI provides: **PDF Info**, **Extract Text**, **Extract Images**, **Layout HTML**
 (text + images in original positions), **Save Page PNG** (exact page image),
 **Mistral OCR (AI)**, **OCR (Tesseract, free)** for offline Arabic OCR, and
-**OCR Layout HTML** for scanned pages with selectable positioned text.
+**Text + Image HTML** for scanned pages: image next to recognized text, both copyable.
 
 ## Mistral OCR (AI extraction)
 
