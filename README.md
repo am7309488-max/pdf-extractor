@@ -1,3 +1,72 @@
 # pdf-extractor
 
-Professional PDF text and image extraction toolkit for Python.
+Professional PDF text and image extraction toolkit for Python — as a **library** and a **CLI**, with optional **OCR** for scanned documents.
+
+## Features
+
+- **Text extraction** page by page, output as `txt`, `md` or `json`
+- **Image extraction** — every embedded image saved with its metadata (page, dimensions, format, size)
+- **OCR** for scanned PDFs via Tesseract (multi-language, e.g. `eng`, `ara`)
+- **PDF info** — page count and metadata
+- Type hints, pytest test suite, Ruff linting, Dockerfile and GitHub Actions CI
+
+## Installation
+
+```bash
+pip install pdf-extractor          # core
+pip install "pdf-extractor[ocr]"   # with OCR support
+```
+
+## CLI usage
+
+```bash
+# Extract text to stdout
+pdf-extractor text document.pdf
+
+# Extract text to a Markdown file
+pdf-extractor text document.pdf -o out.md -f md
+
+# Extract all embedded images with metadata
+pdf-extractor images document.pdf -o ./images
+
+# OCR a scanned PDF (Arabic + English)
+pdf-extractor ocr scanned.pdf -l ara+eng -o out.txt
+
+# Show PDF metadata and page count
+pdf-extractor info document.pdf
+```
+
+> OCR requires the [Tesseract](https://github.com/tesseract-ocr/tesseract) binary installed on your system.
+
+## Library usage
+
+```python
+from pdf_extractor import extract_text, extract_images
+
+pages = extract_text("document.pdf")
+for page in pages:
+    print(page.page, page.text)
+
+items = extract_images("document.pdf", "images")
+for item in items:
+    print(item.page, item.width, item.height, item.path)
+```
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+pytest          # run the test suite
+ruff check .    # lint
+```
+
+## Docker
+
+```bash
+docker build -t pdf-extractor .
+docker run --rm -v "$PWD:/data" pdf-extractor text /data/document.pdf
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
