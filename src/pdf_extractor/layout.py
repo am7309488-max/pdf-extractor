@@ -6,6 +6,7 @@ output looks like the source page while keeping selectable text.
 
 import base64
 import html
+import unicodedata
 from pathlib import Path
 
 import pymupdf
@@ -19,6 +20,44 @@ body { font-family: Arial, 'Segoe UI', sans-serif; background: #e5e7eb; margin: 
 .page-title { text-align: center; color: #6b7280; font-size: 14px; margin: 18px 0 8px; }
 .line { line-height: 1.25; }
 """
+
+
+def _is_rtl_char(char: str) -> bool:
+    return unicodedata.name(char, "").startswith("ARABIC")
+
+
+def _needs_rtl_fix(text: str) -> bool:
+    """Detect Arabic presentation forms, a sign of visually-ordered text."""
+    return any(
+        _is_rtl_char(char) and unicodedata.decomposition(char).startswith("<")
+        for char in text
+    )
+
+
+def _reverse_visual_runs(text: str) -> str:
+    """Convert a visually-ordered RTL line back to logical order.
+
+    Reverses the order of Arabic/non-Arabic runs and the characters inside
+    Arabic runs, while keeping digits and Latin text untouched.
+    """
+    runs: list[list] = []
+    for char in text:
+        rtl = _is_rtl_char(char)
+        if runs and runs[-1][0] == rtl:
+            runs[-1][1] += char
+        else:
+            runs.append([rtl, char])
+    fixed = []
+    for rtl, run in reversed(runs):
+        fixed.append(run[::-1] if rtl else run)
+    return "".join(fixed)
+
+
+def fix_rtl_text(text: str) -> str:
+    """Best-effort conversion of visual-order Arabic text to logical order."""
+    if not _needs_rtl_fix(text):
+        return text
+    return _reverse_visual_runs(unicodedata.normalize("NFKC", text))
 
 
 def _color_to_hex(color: int) -> str:
@@ -58,6 +97,19 @@ def _text_block_html(block: dict) -> list[str]:
                 f"color:{_color_to_hex(span['color'])};font-weight:{weight}"
             )
             spans.append(f'<span style="{style}">{text}</span>')
+        line_text = "".join(span["text"] for span in line["spans"])
+        if spans and _needs_rtl_fix(line_text):
+            first = next(
+                (s for s in line["spans"] if s["text"].strip()), line["spans"][0]
+            )
+            size = max(s["size"] for s in line["spans"])
+            weight = "bold" if any(s["flags"] & 16 for s in line["spans"]) else "normal"
+            style = (
+                f"font-size:{size * SCALE:.1f}px;"
+                f"color:{_color_to_hex(first['color'])};font-weight:{weight}"
+            )
+            fixed = html.escape(fix_rtl_text(line_text))
+            spans = [f'<span style="{style}">{fixed}</span>']
         if not spans:
             continue
         x0, y0, _, _ = line["bbox"]

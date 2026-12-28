@@ -1,4 +1,11 @@
-from pdf_extractor.layout import extract_layout_html
+import unicodedata
+
+from pdf_extractor.layout import (
+    _needs_rtl_fix,
+    _reverse_visual_runs,
+    extract_layout_html,
+    fix_rtl_text,
+)
 
 
 def test_layout_html_contains_text_and_image(image_pdf, tmp_path):
@@ -30,3 +37,18 @@ def test_layout_html_selected_pages(text_pdf, tmp_path):
     assert "Page 2" in content
     assert "Second page content" in content
     assert "Hello PDF Extractor" not in content
+
+
+def test_reverse_visual_runs_restores_logical_order():
+    assert _reverse_visual_runs(" 5لاؤسلا") == "السؤال 5"
+
+
+def test_needs_rtl_fix_detects_presentation_forms():
+    assert _needs_rtl_fix(chr(0xFE8E))
+    assert not _needs_rtl_fix("Hello 2023")
+
+
+def test_fix_rtl_text_normalizes_presentation_forms():
+    char = chr(0xFE8E)
+    assert fix_rtl_text(char) == unicodedata.normalize("NFKC", char)
+    assert fix_rtl_text("Plain text") == "Plain text"

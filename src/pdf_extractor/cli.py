@@ -9,6 +9,7 @@ from . import extractor
 from . import images as images_module
 from . import layout as layout_module
 from . import ocr as ocr_module
+from . import render as render_module
 
 app = typer.Typer(
     help="pdf-extractor: extract text and images from PDF files.",
@@ -140,6 +141,22 @@ def layout(
             ) from exc
     result = layout_module.extract_layout_html(pdf, output, pages=page_list)
     typer.echo(f"Saved layout HTML to {result}")
+
+
+@app.command()
+def png(
+    pdf: Path = typer.Argument(..., help="Path to the PDF file."),
+    output: Path = typer.Option(..., "--output", "-o", help="Output PNG file."),
+    page: int = typer.Option(1, "--page", "-p", help="Page number (default: 1)."),
+    dpi: int = typer.Option(200, "--dpi", help="Rendering DPI (default: 200)."),
+) -> None:
+    """Render one PDF page to a PNG image, exactly as in the original."""
+    _check_pdf(pdf)
+    try:
+        result = render_module.render_page_png(pdf, output, page_number=page, dpi=dpi)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(f"Saved page image to {result}")
 
 
 if __name__ == "__main__":

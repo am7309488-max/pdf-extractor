@@ -5,13 +5,14 @@ Or open this file in IDLE and press F5.
 """
 
 import tkinter as tk
-from tkinter import filedialog, messagebox, scrolledtext, ttk
+from tkinter import filedialog, messagebox, scrolledtext, simpledialog, ttk
 
 import pymupdf
 
 from pdf_extractor import extract_images, extract_text
 from pdf_extractor.extractor import pages_to_text
 from pdf_extractor.layout import extract_layout_html
+from pdf_extractor.render import render_page_png
 
 BG = "#f3f4f6"
 CARD = "#ffffff"
@@ -84,6 +85,12 @@ class PDFExtractorApp(tk.Tk):
             text="Layout HTML",
             style="Accent.TButton",
             command=self.layout_html_action,
+        ).pack(side="left", padx=4)
+        ttk.Button(
+            actions,
+            text="Save Page PNG",
+            style="Accent.TButton",
+            command=self.save_page_png_action,
         ).pack(side="left", padx=4)
 
         ttk.Label(self, text="Output", style="TLabel").pack(anchor="w", padx=24, pady=(12, 4))
@@ -186,6 +193,26 @@ class PDFExtractorApp(tk.Tk):
             )
         except Exception as exc:
             messagebox.showerror("Error", f"Layout extraction failed:\n{exc}")
+
+    def save_page_png_action(self):
+        if not self._require_pdf():
+            return
+        page_number = simpledialog.askinteger(
+            "Page", "Page number to save:", min=1, parent=self
+        )
+        if page_number is None:
+            return
+        target = filedialog.asksaveasfilename(
+            defaultextension=".png", filetypes=[("PNG files", "*.png")]
+        )
+        if not target:
+            return
+        try:
+            render_page_png(self.pdf_path, target, page_number=page_number)
+            self.status.config(text=f"Page saved to {target}")
+            messagebox.showinfo("Done", f"Page image saved to:\n{target}")
+        except Exception as exc:
+            messagebox.showerror("Error", f"Could not save the page:\n{exc}")
 
 
 if __name__ == "__main__":

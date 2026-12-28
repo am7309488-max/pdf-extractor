@@ -8,7 +8,8 @@ Professional PDF text and image extraction toolkit for Python — as a **library
 - **Image extraction** — every embedded image saved with its metadata (page, dimensions, format, size)
 - **OCR** for scanned PDFs via Tesseract (multi-language, e.g. `eng`, `ara`)
 - **PDF info** — page count and metadata
-- **Layout HTML** — rebuild pages with text and images in their original positions (open in any browser)
+- **Layout HTML** — rebuild pages with text and images in their original positions (open in any browser), with automatic Arabic direction fixing
+- **Page PNG** — save any page as a high-quality image, an exact copy of the original
 - Type hints, pytest test suite, Ruff linting, Dockerfile and GitHub Actions CI
 
 ## Installation
@@ -39,6 +40,9 @@ pdf-extractor info document.pdf
 # Recreate pages as HTML: text and images in their original positions
 pdf-extractor layout document.pdf -o layout.html
 pdf-extractor layout document.pdf -o layout.html -p 1,2   # selected pages only
+
+# Save a page as a PNG image (exact copy of the original)
+pdf-extractor png document.pdf -o page.png -p 1 --dpi 200
 ```
 
 > OCR requires the [Tesseract](https://github.com/tesseract-ocr/tesseract) binary installed on your system.
@@ -52,6 +56,9 @@ python gui.py
 ```
 
 You can also open `gui.py` in **IDLE** and press **F5** to run it.
+
+The GUI provides: **PDF Info**, **Extract Text**, **Extract Images**, **Layout HTML**
+(text + images in original positions) and **Save Page PNG** (exact page image).
 
 ## Library usage
 
