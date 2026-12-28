@@ -8,6 +8,7 @@ import typer
 from . import extractor
 from . import images as images_module
 from . import layout as layout_module
+from . import mistral_ocr as mistral_module
 from . import ocr as ocr_module
 from . import render as render_module
 
@@ -157,6 +158,22 @@ def png(
     except ValueError as exc:
         raise typer.BadParameter(str(exc)) from exc
     typer.echo(f"Saved page image to {result}")
+
+
+@app.command()
+def mistral_ocr(
+    pdf: Path = typer.Argument(..., help="Path to the PDF file."),
+    output_dir: Path = typer.Option(
+        ..., "--output-dir", "-o", help="Directory for Markdown pages and images."
+    ),
+) -> None:
+    """Extract text and images with the Mistral OCR API (needs MISTRAL_API_KEY)."""
+    _check_pdf(pdf)
+    try:
+        pages = mistral_module.save_mistral_ocr_output(pdf, output_dir)
+    except RuntimeError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(f"Saved {len(pages)} page(s) to {output_dir}")
 
 
 if __name__ == "__main__":

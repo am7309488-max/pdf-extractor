@@ -12,6 +12,7 @@ import pymupdf
 from pdf_extractor import extract_images, extract_text
 from pdf_extractor.extractor import pages_to_text
 from pdf_extractor.layout import extract_layout_html
+from pdf_extractor.mistral_ocr import save_mistral_ocr_output
 from pdf_extractor.render import render_page_png
 
 BG = "#f3f4f6"
@@ -91,6 +92,15 @@ class PDFExtractorApp(tk.Tk):
             text="Save Page PNG",
             style="Accent.TButton",
             command=self.save_page_png_action,
+        ).pack(side="left", padx=4)
+
+        actions2 = ttk.Frame(card, style="Card.TFrame")
+        actions2.pack(fill="x", pady=(8, 0))
+        ttk.Button(
+            actions2,
+            text="Mistral OCR (AI)",
+            style="Accent.TButton",
+            command=self.mistral_ocr_action,
         ).pack(side="left", padx=4)
 
         ttk.Label(self, text="Output", style="TLabel").pack(anchor="w", padx=24, pady=(12, 4))
@@ -213,6 +223,25 @@ class PDFExtractorApp(tk.Tk):
             messagebox.showinfo("Done", f"Page image saved to:\n{target}")
         except Exception as exc:
             messagebox.showerror("Error", f"Could not save the page:\n{exc}")
+
+    def mistral_ocr_action(self):
+        if not self._require_pdf():
+            return
+        folder = filedialog.askdirectory()
+        if not folder:
+            return
+        self.status.config(text="Mistral OCR is running, please wait...")
+        self.update_idletasks()
+        try:
+            pages = save_mistral_ocr_output(self.pdf_path, folder)
+            preview = "\n\n".join(
+                f"--- Page {page.index + 1} ---\n{page.markdown}" for page in pages
+            )
+            self._set_output(preview[:5000])
+            self.status.config(text=f"Saved {len(pages)} page(s) to {folder}")
+        except Exception as exc:
+            self.status.config(text="Ready")
+            messagebox.showerror("Mistral OCR Error", str(exc))
 
 
 if __name__ == "__main__":

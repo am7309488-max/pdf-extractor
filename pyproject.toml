@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pdf-extractor"
-version = "0.2.0"
+version = "0.3.0"
 description = "Professional PDF text and image extraction toolkit (CLI + library) with optional OCR"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,11 +28,13 @@ dependencies = [
 
 [project.optional-dependencies]
 ocr = ["pytesseract>=0.3.10", "Pillow>=10"]
+mistral = ["mistralai>=1.0"]
 dev = [
     "pytest>=8",
     "pytest-cov>=5",
     "ruff>=0.4",
     "Pillow>=10",
+    "mistralai>=1.0",
 ]
 
 [project.scripts]

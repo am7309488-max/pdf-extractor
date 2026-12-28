@@ -10,6 +10,7 @@ Professional PDF text and image extraction toolkit for Python — as a **library
 - **PDF info** — page count and metadata
 - **Layout HTML** — rebuild pages with text and images in their original positions (open in any browser), with automatic Arabic direction fixing
 - **Page PNG** — save any page as a high-quality image, an exact copy of the original
+- **Mistral OCR** — AI-powered extraction with clean Markdown and images (optional, needs a free API key)
 - Type hints, pytest test suite, Ruff linting, Dockerfile and GitHub Actions CI
 
 ## Installation
@@ -59,6 +60,32 @@ You can also open `gui.py` in **IDLE** and press **F5** to run it.
 
 The GUI provides: **PDF Info**, **Extract Text**, **Extract Images**, **Layout HTML**
 (text + images in original positions) and **Save Page PNG** (exact page image).
+
+## Mistral OCR (AI extraction)
+
+For best results on complex layouts and Arabic text, use the Mistral OCR API.
+The PDF is sent to Mistral servers for processing.
+
+```bash
+pip install "pdf-extractor[mistral]"
+```
+
+Create a free API key at [console.mistral.ai](https://console.mistral.ai) and set it:
+
+```bash
+# Windows CMD
+set MISTRAL_API_KEY=your_key_here
+# Linux / macOS
+ export MISTRAL_API_KEY=your_key_here
+```
+
+Then run:
+
+```bash
+pdf-extractor mistral-ocr document.pdf -o ./ocr_output
+```
+
+This saves one Markdown file per page plus the extracted images. The GUI also has a **Mistral OCR (AI)** button.
 
 ## Library usage
 
