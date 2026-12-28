@@ -59,7 +59,8 @@ python gui.py
 You can also open `gui.py` in **IDLE** and press **F5** to run it.
 
 The GUI provides: **PDF Info**, **Extract Text**, **Extract Images**, **Layout HTML**
-(text + images in original positions) and **Save Page PNG** (exact page image).
+(text + images in original positions), **Save Page PNG** (exact page image),
+**Mistral OCR (AI)** and **OCR (Tesseract, free)** for offline Arabic OCR.
 
 ## Mistral OCR (AI extraction)
 

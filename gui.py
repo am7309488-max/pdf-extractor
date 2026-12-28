@@ -5,6 +5,7 @@ Or open this file in IDLE and press F5.
 """
 
 import tkinter as tk
+from pathlib import Path
 from tkinter import filedialog, messagebox, scrolledtext, simpledialog, ttk
 
 import pymupdf
@@ -13,6 +14,7 @@ from pdf_extractor import extract_images, extract_text
 from pdf_extractor.extractor import pages_to_text
 from pdf_extractor.layout import extract_layout_html
 from pdf_extractor.mistral_ocr import save_mistral_ocr_output
+from pdf_extractor.ocr import ocr_pdf
 from pdf_extractor.render import render_page_png
 
 BG = "#f3f4f6"
@@ -101,6 +103,12 @@ class PDFExtractorApp(tk.Tk):
             text="Mistral OCR (AI)",
             style="Accent.TButton",
             command=self.mistral_ocr_action,
+        ).pack(side="left", padx=4)
+        ttk.Button(
+            actions2,
+            text="OCR (Tesseract, free)",
+            style="Accent.TButton",
+            command=self.tesseract_ocr_action,
         ).pack(side="left", padx=4)
 
         ttk.Label(self, text="Output", style="TLabel").pack(anchor="w", padx=24, pady=(12, 4))
@@ -242,6 +250,30 @@ class PDFExtractorApp(tk.Tk):
         except Exception as exc:
             self.status.config(text="Ready")
             messagebox.showerror("Mistral OCR Error", str(exc))
+
+    def tesseract_ocr_action(self):
+        if not self._require_pdf():
+            return
+        folder = filedialog.askdirectory()
+        if not folder:
+            return
+        self.status.config(text="OCR is running, please wait...")
+        self.update_idletasks()
+        try:
+            pages = ocr_pdf(self.pdf_path, lang="ara+eng")
+            content = pages_to_text(pages)
+            target = Path(folder) / "ocr_output.txt"
+            target.write_text(content, encoding="utf-8")
+            self._set_output(content[:5000])
+            self.status.config(text=f"OCR saved to {target}")
+        except Exception as exc:
+            self.status.config(text="Ready")
+            messagebox.showerror(
+                "OCR Error",
+                f"{exc}\n\nMake sure Tesseract is installed and the 'ara' "
+                "language data is available, and that pytesseract is installed "
+                "(pip install pytesseract pillow).",
+            )
 
 
 if __name__ == "__main__":
