@@ -184,7 +184,7 @@ def ocr_layout(
     dpi: int = typer.Option(200, "--dpi", help="Rendering DPI (default: 200)."),
     lang: str = typer.Option("ara+eng", "--lang", "-l", help="Tesseract languages."),
 ) -> None:
-    """Rebuild scanned pages as HTML using Tesseract OCR positions."""
+    """Rebuild pages as HTML with embedded images next to recognized text."""
     _check_pdf(pdf)
     try:
         result = ocr_layout_module.extract_ocr_layout_html(pdf, output, dpi=dpi, lang=lang)
