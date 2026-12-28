@@ -12,6 +12,7 @@ from . import mistral_ocr as mistral_module
 from . import ocr as ocr_module
 from . import ocr_layout as ocr_layout_module
 from . import render as render_module
+from . import word_export as word_module
 
 app = typer.Typer(
     help="pdf-extractor: extract text and images from PDF files.",
@@ -192,6 +193,23 @@ def ocr_layout(
         typer.echo(f"OCR layout failed: {exc}", err=True)
         raise typer.Exit(code=1) from exc
     typer.echo(f"Saved OCR layout HTML to {result}")
+
+
+@app.command()
+def word(
+    pdf: Path = typer.Argument(..., help="Path to the PDF file."),
+    output: Path = typer.Option(..., "--output", "-o", help="Output Word .docx file."),
+    dpi: int = typer.Option(150, "--dpi", help="Rendering DPI (default: 150)."),
+    lang: str = typer.Option("ara+eng", "--lang", "-l", help="Tesseract languages."),
+) -> None:
+    """Export pages to Word with embedded images next to their text."""
+    _check_pdf(pdf)
+    try:
+        result = word_module.extract_word_docx(pdf, output, dpi=dpi, lang=lang)
+    except Exception as exc:
+        typer.echo(f"Word export failed: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"Saved Word document to {result}")
 
 
 if __name__ == "__main__":

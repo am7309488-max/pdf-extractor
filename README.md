@@ -11,7 +11,8 @@ Professional PDF text and image extraction toolkit for Python — as a **library
 - **Layout HTML** — rebuild pages with text and images in their original positions (open in any browser), with automatic Arabic direction fixing
 - **Page PNG** — save any page as a high-quality image, an exact copy of the original
 - **Mistral OCR** — AI-powered extraction with clean Markdown and images (optional, needs a free API key)
-- **Text + Image HTML** — rebuild pages as HTML with the page's embedded images (figures) next to the Tesseract-recognized text, so both can be copied (text by selection, images via right-click; free and offline)
+- **Text + Image HTML** — rebuild pages as HTML with each embedded image (figure) next to its corresponding text, so both can be copied (free and offline)
+- **Word (.docx)** — export pages to Word with each image in a table cell beside its corresponding text (install with `pip install "pdf-extractor[word]"`)
 - Type hints, pytest test suite, Ruff linting, Dockerfile and GitHub Actions CI
 
 ## Installation
@@ -46,8 +47,11 @@ pdf-extractor layout document.pdf -o layout.html -p 1,2   # selected pages only
 # Save a page as a PNG image (exact copy of the original)
 pdf-extractor png document.pdf -o page.png -p 1 --dpi 200
 
-# Rebuild pages as HTML with embedded images next to recognized text
+# Rebuild pages as HTML with each image next to its corresponding text
 pdf-extractor ocr-layout scanned.pdf -o ocr_layout.html -l ara+eng
+
+# Export pages to Word with images next to their corresponding text
+pdf-extractor word document.pdf -o output.docx -l ara+eng
 ```
 
 > OCR requires the [Tesseract](https://github.com/tesseract-ocr/tesseract) binary installed on your system.
@@ -65,7 +69,8 @@ You can also open `gui.py` in **IDLE** and press **F5** to run it.
 The GUI provides: **PDF Info**, **Extract Text**, **Extract Images**, **Layout HTML**
 (text + images in original positions), **Save Page PNG** (exact page image),
 **Mistral OCR (AI)**, **OCR (Tesseract, free)** for offline Arabic OCR, and
-**Text + Image HTML** for scanned pages: image next to recognized text, both copyable.
+**Text + Image HTML** and **Word (.docx)**: each embedded image next to its
+corresponding text, both copyable.
 
 ## Mistral OCR (AI extraction)
 

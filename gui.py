@@ -17,6 +17,7 @@ from pdf_extractor.mistral_ocr import save_mistral_ocr_output
 from pdf_extractor.ocr import ocr_pdf
 from pdf_extractor.ocr_layout import extract_ocr_layout_html
 from pdf_extractor.render import render_page_png
+from pdf_extractor.word_export import extract_word_docx
 
 BG = "#f3f4f6"
 CARD = "#ffffff"
@@ -116,6 +117,15 @@ class PDFExtractorApp(tk.Tk):
             text="Text + Image HTML",
             style="Accent.TButton",
             command=self.ocr_layout_html_action,
+        ).pack(side="left", padx=4)
+
+        actions3 = ttk.Frame(card, style="Card.TFrame")
+        actions3.pack(fill="x", pady=(8, 0))
+        ttk.Button(
+            actions3,
+            text="Word (.docx)",
+            style="Accent.TButton",
+            command=self.word_export_action,
         ).pack(side="left", padx=4)
 
         ttk.Label(self, text="Output", style="TLabel").pack(anchor="w", padx=24, pady=(12, 4))
@@ -303,6 +313,24 @@ class PDFExtractorApp(tk.Tk):
         except Exception as exc:
             self.status.config(text="Ready")
             messagebox.showerror("OCR Layout Error", str(exc))
+
+    def word_export_action(self):
+        if not self._require_pdf():
+            return
+        target = filedialog.asksaveasfilename(
+            defaultextension=".docx", filetypes=[("Word files", "*.docx")]
+        )
+        if not target:
+            return
+        self.status.config(text="Word export is running, please wait...")
+        self.update_idletasks()
+        try:
+            extract_word_docx(self.pdf_path, target)
+            self.status.config(text=f"Saved to {target}")
+            messagebox.showinfo("Done", f"Word document saved to:\n{target}")
+        except Exception as exc:
+            self.status.config(text="Ready")
+            messagebox.showerror("Word Export Error", str(exc))
 
 
 if __name__ == "__main__":
