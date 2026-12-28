@@ -270,8 +270,9 @@ class PDFExtractorApp(tk.Tk):
             self.status.config(text="Ready")
             messagebox.showerror(
                 "OCR Error",
-                f"{exc}\n\nMake sure Tesseract is installed and the 'ara' "
-                "language data is available, and that pytesseract is installed "
+                f"{exc}\n\nMake sure Tesseract is installed in "
+                "C:\\Program Files\\Tesseract-OCR, that the 'ara' language data "
+                "is in its tessdata folder, and that pytesseract is installed "
                 "(pip install pytesseract pillow).",
             )
 
