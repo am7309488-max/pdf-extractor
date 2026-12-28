@@ -38,6 +38,16 @@ pdf-extractor info document.pdf
 
 > OCR requires the [Tesseract](https://github.com/tesseract-ocr/tesseract) binary installed on your system.
 
+## Graphical interface (GUI)
+
+An elegant Tkinter interface is included in `gui.py` (no extra dependencies):
+
+```bash
+python gui.py
+```
+
+You can also open `gui.py` in **IDLE** and press **F5** to run it.
+
 ## Library usage
 
 ```python
